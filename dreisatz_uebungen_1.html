@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dreisatz – Übungen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Karla:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f2e9;
+    --ink:#23201b;
+    --ink-soft:#5b554b;
+    --card:#fffdf8;
+    --line:#e4ddcd;
+    --leicht:#3f8f5b;
+    --leicht-bg:#e9f4ec;
+    --mittel:#c8881f;
+    --mittel-bg:#fbf0db;
+    --anspruch:#c0492f;
+    --anspruch-bg:#fbe7e1;
+    --ok:#2f7d4f;
+    --ok-bg:#e6f4ea;
+    --no:#c0492f;
+    --no-bg:#fbe7e1;
+    --focus:#2a6f97;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:radial-gradient(var(--line) 0.6px, transparent 0.6px);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:"Karla",system-ui,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+
+  header.top{margin-bottom:8px;}
+  .kicker{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);}
+  h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(2rem,5vw,3rem);line-height:1.02;margin:.15em 0 .1em;letter-spacing:-.01em;}
+  .lede{color:var(--ink-soft);max-width:46ch;font-size:1.02rem;margin:0 0 18px;}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:20;
+    padding:14px 0 12px;background:linear-gradient(var(--paper) 72%,rgba(246,242,233,0));}
+  .tab{
+    flex:1 1 0;min-width:130px;cursor:pointer;border:2px solid var(--line);
+    background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;
+    font-family:"Karla",sans-serif;color:var(--ink);transition:.15s;
+  }
+  .tab .t-name{font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:8px;}
+  .tab .t-meta{font-family:"Space Mono",monospace;font-size:.72rem;color:var(--ink-soft);margin-top:2px;}
+  .tab .dot{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .tab[data-n="leicht"] .dot{background:var(--leicht);}
+  .tab[data-n="mittel"] .dot{background:var(--mittel);}
+  .tab[data-n="anspruch"] .dot{background:var(--anspruch);}
+  .tab:hover{transform:translateY(-1px);}
+  .tab.active[data-n="leicht"]{border-color:var(--leicht);background:var(--leicht-bg);}
+  .tab.active[data-n="mittel"]{border-color:var(--mittel);background:var(--mittel-bg);}
+  .tab.active[data-n="anspruch"]{border-color:var(--anspruch);background:var(--anspruch-bg);}
+
+  .page{display:none;}
+  .page.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .page-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:22px 2px 6px;flex-wrap:wrap;}
+  .page-head h2{font-family:"Fraunces",serif;font-weight:600;font-size:1.5rem;margin:0;}
+  .progress{font-family:"Space Mono",monospace;font-size:.8rem;color:var(--ink-soft);
+    background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;}
+
+  /* card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px 20px 18px;margin:14px 0;box-shadow:0 1px 0 rgba(0,0,0,.02);
+    border-left:5px solid var(--line);}
+  .page[data-n="leicht"] .card{border-left-color:var(--leicht);}
+  .page[data-n="mittel"] .card{border-left-color:var(--mittel);}
+  .page[data-n="anspruch"] .card{border-left-color:var(--anspruch);}
+  .card.solved{box-shadow:0 0 0 2px var(--ok) inset;border-left-color:var(--ok);}
+
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .num{font-family:"Space Mono",monospace;font-weight:700;font-size:.78rem;color:var(--ink-soft);
+    border:1px solid var(--line);border-radius:8px;padding:3px 8px;}
+  .tag{font-family:"Space Mono",monospace;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;font-weight:700;}
+  .tag.umgekehrt{background:#efe7f6;color:#6b3fa0;}
+  .check-mark{margin-left:auto;color:var(--ok);font-weight:700;font-size:.85rem;display:none;}
+  .card.solved .check-mark{display:inline;}
+
+  .task-text{font-size:1.12rem;line-height:1.45;margin:2px 0 14px;}
+  .task-text b{font-weight:700;}
+
+  .given{display:inline-flex;align-items:center;gap:8px;font-family:"Space Mono",monospace;
+    font-size:.85rem;background:#f2eee2;border:1px dashed var(--line);border-radius:10px;
+    padding:7px 11px;margin-bottom:14px;color:var(--ink);}
+  .given .lbl{font-family:"Karla",sans-serif;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
+
+  .field{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0;}
+  .field .f-label{flex:1 1 200px;min-width:160px;font-size:1rem;}
+  .field .f-label .step{font-family:"Space Mono",monospace;font-size:.68rem;color:var(--ink-soft);
+    display:block;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px;}
+  .inputbox{display:flex;align-items:center;border:2px solid var(--line);border-radius:11px;
+    background:#fff;overflow:hidden;transition:.15s;}
+  .inputbox:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px rgba(42,111,151,.14);}
+  .inputbox input{border:0;outline:0;font-family:"Space Mono",monospace;font-size:1.15rem;
+    width:92px;padding:10px 8px 10px 12px;text-align:right;background:transparent;color:var(--ink);}
+  .inputbox .unit{padding:0 12px 0 4px;font-family:"Karla",sans-serif;font-weight:600;
+    color:var(--ink-soft);white-space:nowrap;}
+  .inputbox.good{border-color:var(--ok);background:var(--ok-bg);}
+  .inputbox.bad{border-color:var(--no);background:var(--no-bg);}
+
+  .actions{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;}
+  .btn{font-family:"Karla",sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;
+    border-radius:11px;padding:10px 18px;border:2px solid var(--ink);background:var(--ink);color:#fff;transition:.15s;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);}
+  .btn.ghost:hover{border-color:var(--ink);}
+
+  .feedback{font-weight:700;font-size:.95rem;min-height:1.2em;}
+  .feedback.ok{color:var(--ok);}
+  .feedback.no{color:var(--no);}
+
+  .solution{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:none;}
+  .solution.show{display:block;animation:fade .2s ease;}
+  .solution .sol-title{font-family:"Karla";font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--ink-soft);margin-bottom:6px;}
+  .solution ol{margin:0;padding-left:0;list-style:none;}
+  .solution li{font-family:"Space Mono",monospace;font-size:.95rem;padding:3px 0;
+    display:flex;gap:10px;align-items:baseline;}
+  .solution li::before{content:"→";color:var(--ink-soft);}
+  .solution li:first-child::before{content:"•";}
+
+  footer.foot{margin-top:40px;text-align:center;font-family:"Space Mono",monospace;
+    font-size:.72rem;color:var(--ink-soft);}
+  .reset{background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font:inherit;}
+
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 70px;}
+    .task-text{font-size:1.04rem;}
+    .field .f-label{flex-basis:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Mathematik · 7. Klasse · Niveau G</div>
+    <h1>Der Dreisatz</h1>
+    <p class="lede">Rechne immer zuerst auf <b>1</b> herunter, dann auf die gefragte Menge hinauf. Gib jeweils nur die Zahl ein – die Einheit steht schon da.</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-n="leicht"><span class="t-name"><span class="dot"></span>Leicht</span><span class="t-meta">Seite 1 · 6 Aufgaben</span></button>
+    <button class="tab" data-n="mittel"><span class="t-name"><span class="dot"></span>Mittel</span><span class="t-meta">Seite 2 · 10 Aufgaben</span></button>
+    <button class="tab" data-n="anspruch"><span class="t-name"><span class="dot"></span>Anspruchsvoll</span><span class="t-meta">Seite 3 · 4 Aufgaben</span></button>
+  </nav>
+
+  <section class="page active" data-n="leicht">
+    <div class="page-head"><h2>Leichte Aufgaben</h2><span class="progress" data-prog="leicht">0 / 6 gelöst</span></div>
+    <div class="cards" data-cards="leicht"></div>
+  </section>
+  <section class="page" data-n="mittel">
+    <div class="page-head"><h2>Mittlere Aufgaben</h2><span class="progress" data-prog="mittel">0 / 10 gelöst</span></div>
+    <div class="cards" data-cards="mittel"></div>
+  </section>
+  <section class="page" data-n="anspruch">
+    <div class="page-head"><h2>Anspruchsvolle Aufgaben</h2><span class="progress" data-prog="anspruch">0 / 4 gelöst</span></div>
+    <div class="cards" data-cards="anspruch"></div>
+  </section>
+
+  <footer class="foot">
+    Übungsblatt Dreisatz · <button class="reset" id="reset">alle Eingaben zurücksetzen</button>
+  </footer>
+</div>
+
+<script>
+const TASKS = [
+  // ---------- LEICHT ----------
+  {id:1,n:"leicht",
+   text:'Auf <b>1 Spielfeld</b> haben <b>2 Mannschaften</b> Platz. Wie viele Mannschaften passen auf <b>8 Spielfelder</b>?',
+   given:"1 Spielfeld → 2 Mannschaften",
+   result:{step:"8 Spielfelder", label:"passen", unit:"Mannschaften", value:16},
+   steps:["1 Spielfeld → 2 Mannschaften","× 8","8 Spielfelder → 16 Mannschaften"]},
+  {id:2,n:"leicht",
+   text:'<b>1 Apfel</b> kostet <b>2 Fr.</b> Was kosten <b>5 Äpfel</b>?',
+   given:"1 Apfel → 2 Fr.",
+   result:{step:"5 Äpfel", label:"kosten", unit:"Fr.", value:10},
+   steps:["1 Apfel → 2 Fr.","× 5","5 Äpfel → 10 Fr."]},
+  {id:3,n:"leicht",
+   text:'<b>1 Velo</b> hat <b>2 Räder</b>. Wie viele Räder haben <b>7 Velos</b>?',
+   given:"1 Velo → 2 Räder",
+   result:{step:"7 Velos", label:"haben", unit:"Räder", value:14},
+   steps:["1 Velo → 2 Räder","× 7","7 Velos → 14 Räder"]},
+  {id:4,n:"leicht",
+   text:'<b>1 Harass</b> enthält <b>6 Flaschen</b>. Wie viele Flaschen sind in <b>4 Harassen</b>?',
+   given:"1 Harass → 6 Flaschen",
+   result:{step:"4 Harassen", label:"enthalten", unit:"Flaschen", value:24},
+   steps:["1 Harass → 6 Flaschen","× 4","4 Harassen → 24 Flaschen"]},
+  {id:5,n:"leicht",
+   text:'In <b>1 Stockwerk</b> wohnen <b>4 Familien</b>. Wie viele Familien wohnen in <b>5 Stockwerken</b>?',
+   given:"1 Stockwerk → 4 Familien",
+   result:{step:"5 Stockwerke", label:"→", unit:"Familien", value:20},
+   steps:["1 Stockwerk → 4 Familien","× 5","5 Stockwerke → 20 Familien"]},
+  {id:6,n:"leicht",
+   text:'<b>1 Tafel</b> Schokolade hat <b>10 Stücke</b>. Wie viele Stücke haben <b>3 Tafeln</b>?',
+   given:"1 Tafel → 10 Stücke",
+   result:{step:"3 Tafeln", label:"haben", unit:"Stücke", value:30},
+   steps:["1 Tafel → 10 Stücke","× 3","3 Tafeln → 30 Stücke"]},
+
+  // ---------- MITTEL ----------
+  {id:7,n:"mittel",
+   text:'Auf <b>1 Spielfeld</b> haben <b>2 Mannschaften</b> Platz. Der Verein hat <b>20 Mannschaften</b>. Wie viele Felder braucht es, wenn alle gleichzeitig spielen?',
+   given:"1 Feld → 2 Mannschaften",
+   result:{step:"20 Mannschaften", label:"brauchen", unit:"Felder", value:10},
+   steps:["1 Feld → 2 Mannschaften","also: 2 Mannschaften → 1 Feld","20 Mannschaften → 20 ÷ 2 = 10 Felder"]},
+  {id:8,n:"mittel",
+   text:'<b>4 Hefte</b> kosten <b>12 Fr.</b> Was kosten <b>7 Hefte</b>?',
+   unit:{step:"1 Heft", label:"kostet", unit:"Fr.", value:3},
+   result:{step:"7 Hefte", label:"kosten", unit:"Fr.", value:21},
+   steps:["4 Hefte → 12 Fr.","÷ 4 :  1 Heft → 3 Fr.","× 7 :  7 Hefte → 21 Fr."]},
+  {id:9,n:"mittel",
+   text:'<b>2 Pizzas</b> reichen für <b>6 Personen</b>. Für wie viele Personen reichen <b>5 Pizzas</b>?',
+   unit:{step:"1 Pizza", label:"reicht für", unit:"Personen", value:3},
+   result:{step:"5 Pizzas", label:"reichen für", unit:"Personen", value:15},
+   steps:["2 Pizzas → 6 Personen","÷ 2 :  1 Pizza → 3 Personen","× 5 :  5 Pizzas → 15 Personen"]},
+  {id:10,n:"mittel",
+   text:'<b>6 SuS</b> brauchen <b>18 Arbeitsblätter</b>. Wie viele Arbeitsblätter brauchen <b>8 SuS</b>?',
+   unit:{step:"1 SuS", label:"braucht", unit:"Blätter", value:3},
+   result:{step:"8 SuS", label:"brauchen", unit:"Blätter", value:24},
+   steps:["6 SuS → 18 Blätter","÷ 6 :  1 SuS → 3 Blätter","× 8 :  8 SuS → 24 Blätter"]},
+  {id:11,n:"mittel",
+   text:'In <b>2 Stunden</b> fährt eine Velofahrerin <b>30 km</b>. Wie weit fährt sie in <b>5 Stunden</b>?',
+   unit:{step:"1 Stunde", label:"→", unit:"km", value:15},
+   result:{step:"5 Stunden", label:"→", unit:"km", value:75},
+   steps:["2 Stunden → 30 km","÷ 2 :  1 Stunde → 15 km","× 5 :  5 Stunden → 75 km"]},
+  {id:12,n:"mittel",
+   text:'<b>4</b> gleiche <b>Geschenke</b> kosten <b>28 Fr.</b> Was kosten <b>9</b> solche Geschenke?',
+   unit:{step:"1 Geschenk", label:"kostet", unit:"Fr.", value:7},
+   result:{step:"9 Geschenke", label:"kosten", unit:"Fr.", value:63},
+   steps:["4 Geschenke → 28 Fr.","÷ 4 :  1 Geschenk → 7 Fr.","× 9 :  9 Geschenke → 63 Fr."]},
+  {id:13,n:"mittel",
+   text:'<b>4 Hühner</b> legen <b>12 Eier</b> pro Tag. Wie viele Eier legen <b>7 Hühner</b> pro Tag?',
+   unit:{step:"1 Huhn", label:"legt", unit:"Eier", value:3},
+   result:{step:"7 Hühner", label:"legen", unit:"Eier", value:21},
+   steps:["4 Hühner → 12 Eier","÷ 4 :  1 Huhn → 3 Eier","× 7 :  7 Hühner → 21 Eier"]},
+  {id:14,n:"mittel",
+   text:'<b>3 Kinokarten</b> kosten <b>45 Fr.</b> Wie viele Karten bekommt man für <b>75 Fr.</b>?',
+   unit:{step:"1 Karte", label:"kostet", unit:"Fr.", value:15},
+   result:{step:"für 75 Fr.", label:"bekommt man", unit:"Karten", value:5},
+   steps:["3 Karten → 45 Fr.","÷ 3 :  1 Karte → 15 Fr.","75 Fr. ÷ 15 Fr. → 5 Karten"]},
+  {id:15,n:"mittel",
+   text:'In <b>4 Wochen</b> spart Lea <b>20 Fr.</b> Wie viel spart sie in <b>7 Wochen</b>?',
+   unit:{step:"1 Woche", label:"→", unit:"Fr.", value:5},
+   result:{step:"7 Wochen", label:"→", unit:"Fr.", value:35},
+   steps:["4 Wochen → 20 Fr.","÷ 4 :  1 Woche → 5 Fr.","× 7 :  7 Wochen → 35 Fr."]},
+  {id:16,n:"mittel",
+   text:'<b>3 Giesskannen</b> fassen zusammen <b>18 Liter</b>. Wie viele Liter fassen <b>5 Kannen</b>?',
+   unit:{step:"1 Kanne", label:"fasst", unit:"Liter", value:6},
+   result:{step:"5 Kannen", label:"fassen", unit:"Liter", value:30},
+   steps:["3 Kannen → 18 Liter","÷ 3 :  1 Kanne → 6 Liter","× 5 :  5 Kannen → 30 Liter"]},
+
+  // ---------- ANSPRUCHSVOLL ----------
+  {id:17,n:"anspruch",
+   text:'<b>6 Brötchen</b> kosten <b>9 Fr.</b> Was kosten <b>10 Brötchen</b>?',
+   unit:{step:"1 Brötchen", label:"kostet", unit:"Fr.", value:1.5},
+   result:{step:"10 Brötchen", label:"kosten", unit:"Fr.", value:15},
+   steps:["6 Brötchen → 9 Fr.","÷ 6 :  1 Brötchen → 1.50 Fr.","× 10 :  10 Brötchen → 15 Fr."]},
+  {id:18,n:"anspruch",
+   text:'<b>1 Liter</b> Sirup ergibt <b>6 Gläser</b>. Wie viele Liter Sirup braucht man für <b>60 Gläser</b>?',
+   given:"1 Liter → 6 Gläser",
+   result:{step:"für 60 Gläser", label:"braucht man", unit:"Liter", value:10},
+   steps:["1 Liter → 6 Gläser","also: 6 Gläser → 1 Liter","60 Gläser → 60 ÷ 6 = 10 Liter"]},
+  {id:19,n:"anspruch",umgekehrt:true,
+   text:'<b>2 Maler</b> streichen eine Wand in <b>6 Stunden</b>. Wie lange brauchen <b>3 Maler</b> für dieselbe Wand?',
+   unit:{step:"1 Maler", label:"braucht", unit:"Stunden", value:12},
+   result:{step:"3 Maler", label:"brauchen", unit:"Stunden", value:4},
+   steps:["2 Maler → 6 Stunden","2 · 6 = 12 «Maler-Stunden» (Arbeit bleibt gleich)","1 Maler → 12 Stunden","3 Maler → 12 ÷ 3 = 4 Stunden"]},
+  {id:20,n:"anspruch",umgekehrt:true,
+   text:'Ein Futtervorrat reicht für <b>6 Pferde</b> genau <b>8 Tage</b>. Wie lange reicht derselbe Vorrat für <b>8 Pferde</b>?',
+   unit:{step:"1 Pferd", label:"→ Vorrat reicht", unit:"Tage", value:48},
+   result:{step:"8 Pferde", label:"→ Vorrat reicht", unit:"Tage", value:6},
+   steps:["6 Pferde → 8 Tage","6 · 8 = 48 «Pferde-Tage» (Vorrat bleibt gleich)","1 Pferd → 48 Tage","8 Pferde → 48 ÷ 8 = 6 Tage"]},
+];
+
+const TOL = 0.001;
+function parseNum(s){
+  if(s==null) return NaN;
+  s = String(s).trim().replace(/\u2009|\s/g,"").replace(",",".").replace("'","");
+  if(s==="") return NaN;
+  return parseFloat(s);
+}
+function fieldHTML(spec, kind){
+  return `<div class="field" data-field="${kind}">
+    <div class="f-label"><span class="step">${spec.step} ${spec.label}</span></div>
+    <div class="inputbox">
+      <input type="text" inputmode="decimal" aria-label="${spec.step} ${spec.label}" data-target="${spec.value}">
+      <span class="unit">${spec.unit}</span>
+    </div>
+  </div>`;
+}
+function cardHTML(t){
+  const tag = t.umgekehrt ? `<span class="tag umgekehrt">umgekehrt</span>` : "";
+  const given = t.given ? `<div class="given"><span class="lbl">gegeben</span> ${t.given}</div>` : "";
+  const unitField = t.unit ? fieldHTML(t.unit,"unit") : "";
+  const resField = fieldHTML(t.result,"result");
+  const sol = `<div class="solution"><div class="sol-title">Dreisatz – so geht's</div><ol>${
+      t.steps.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+  return `<div class="card" data-id="${t.id}">
+    <div class="card-top">
+      <span class="num">Aufgabe ${t.id}</span>${tag}
+      <span class="check-mark">✓ gelöst</span>
+    </div>
+    <div class="task-text">${t.text}</div>
+    ${given}
+    ${unitField}
+    ${resField}
+    <div class="actions">
+      <button class="btn check">Überprüfen</button>
+      <button class="btn ghost toggle-sol">Lösungsweg</button>
+    </div>
+    <div class="feedback"></div>
+    ${sol}
+  </div>`;
+}
+
+// build
+["leicht","mittel","anspruch"].forEach(n=>{
+  const host = document.querySelector(`[data-cards="${n}"]`);
+  host.innerHTML = TASKS.filter(t=>t.n===n).map(cardHTML).join("");
+});
+
+// tabs
+const tabs = document.querySelectorAll(".tab");
+tabs.forEach(tab=>tab.addEventListener("click",()=>{
+  const n = tab.dataset.n;
+  tabs.forEach(x=>x.classList.toggle("active",x===tab));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.n===n));
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+
+// check logic
+function checkCard(card){
+  const fields = card.querySelectorAll(".field");
+  let allFilled = true, allRight = true;
+  fields.forEach(f=>{
+    const input = f.querySelector("input");
+    const box = f.querySelector(".inputbox");
+    const target = parseFloat(input.dataset.target);
+    const val = parseNum(input.value);
+    box.classList.remove("good","bad");
+    if(isNaN(val)){ allFilled=false; allRight=false; return; }
+    if(Math.abs(val-target)<=TOL){ box.classList.add("good"); }
+    else{ box.classList.add("bad"); allRight=false; }
+  });
+  const fb = card.querySelector(".feedback");
+  fb.classList.remove("ok","no");
+  if(!allFilled){ fb.textContent="Bitte alle Felder ausfüllen."; fb.classList.add("no"); card.classList.remove("solved"); }
+  else if(allRight){ fb.textContent="Richtig – super gerechnet!"; fb.classList.add("ok"); card.classList.add("solved"); }
+  else{
+    const twoFields = fields.length>1;
+    fb.textContent = twoFields ? "Noch nicht ganz. Prüfe zuerst den Wert für 1." : "Noch nicht ganz. Rechne nochmals über die 1.";
+    fb.classList.add("no"); card.classList.remove("solved");
+  }
+  updateProgress();
+}
+
+document.querySelectorAll(".card").forEach(card=>{
+  card.querySelector(".check").addEventListener("click",()=>checkCard(card));
+  card.querySelector(".toggle-sol").addEventListener("click",e=>{
+    const sol = card.querySelector(".solution");
+    sol.classList.toggle("show");
+    e.target.textContent = sol.classList.contains("show") ? "Lösungsweg ausblenden" : "Lösungsweg";
+  });
+  card.querySelectorAll("input").forEach(inp=>{
+    inp.addEventListener("keydown",ev=>{ if(ev.key==="Enter") checkCard(card); });
+    inp.addEventListener("input",()=>{
+      inp.closest(".inputbox").classList.remove("good","bad");
+    });
+  });
+});
+
+function updateProgress(){
+  ["leicht","mittel","anspruch"].forEach(n=>{
+    const page = document.querySelector(`.page[data-n="${n}"]`);
+    const total = page.querySelectorAll(".card").length;
+    const done = page.querySelectorAll(".card.solved").length;
+    document.querySelector(`[data-prog="${n}"]`).textContent = `${done} / ${total} gelöst`;
+  });
+}
+
+document.getElementById("reset").addEventListener("click",()=>{
+  document.querySelectorAll(".card").forEach(c=>{
+    c.classList.remove("solved");
+    c.querySelectorAll("input").forEach(i=>i.value="");
+    c.querySelectorAll(".inputbox").forEach(b=>b.classList.remove("good","bad"));
+    const fb=c.querySelector(".feedback"); fb.textContent=""; fb.classList.remove("ok","no");
+    const sol=c.querySelector(".solution"); sol.classList.remove("show");
+    c.querySelector(".toggle-sol").textContent="Lösungsweg";
+  });
+  updateProgress();
+});
+
+updateProgress();
+</script>
+</body>
+</html>
